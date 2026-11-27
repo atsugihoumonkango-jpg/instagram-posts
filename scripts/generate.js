@@ -41,8 +41,13 @@ ${few ? '.row{padding:40px 36px}.row b{font-size:44px}.row span{font-size:30px}.
 
 function storyHtml(d) {
   const s = d.story;
-  const labels = 'ABCDE';
-  const opts = s.options.map((o, i) => row(o === '○' || o === '×' ? o : labels[i], o === '○' || o === '×' ? (o === '○' ? 'まる' : 'ばつ') : o, '')).join('');
+  const labels = 'ABCDEFG';
+  // 選択肢は "文字" か ["ラベル", "文字"]。○/× は自動で「まる」「ばつ」
+  const opts = s.options.map((o, i) => {
+    if (Array.isArray(o)) return row(o[0], o[1], '');
+    if (o === '○' || o === '×') return row(o, o === '○' ? 'まる' : 'ばつ', '');
+    return row(labels[i], o, '');
+  }).join('');
   return `<html><head><style>${CSS}</style></head><body>
 <div class="wrap" style="height:1920px;padding-top:260px">
 <div class="blob" style="width:700px;height:700px;left:-260px;top:-260px"></div>
