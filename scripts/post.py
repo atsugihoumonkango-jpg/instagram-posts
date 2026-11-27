@@ -77,7 +77,7 @@ def main():
     dry = "--dry-run" in args
     name = f"day{day:02d}"
     caption = (ROOT / "output" / name / "caption.txt").read_text()
-    base = os.environ.get("IMAGE_BASE_URL", "https://example.com").rstrip("/")
+    base = os.environ.get("IMAGE_BASE_URL", "https://atsugihoumonkango-jpg.github.io/instagram-posts/output").rstrip("/")
     feed_url, story_url = f"{base}/{name}/feed.png", f"{base}/{name}/story.png"
 
     print(f"[{name}] フィード画像: {feed_url}\n[{name}] ストーリーズ画像: {story_url}")
