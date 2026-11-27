@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Instagram にフィード投稿とストーリーズを1日分投稿する。
+
+使い方:
+  python3 scripts/post.py 1            # day01 を投稿（フィード → ストーリーズ）
+  python3 scripts/post.py 1 --dry-run  # 送信せずに内容だけ確認
+  python3 scripts/post.py --refresh-token  # 長期トークンを延長（60日ごと）
+  python3 scripts/post.py --whoami     # トークンとアカウントの確認
+
+必要な環境変数:
+  IG_ACCESS_TOKEN  Instagramログインで発行した長期アクセストークン
+  IG_USER_ID       InstagramのユーザーID（--whoami で確認できる）
+  IMAGE_BASE_URL   画像を置く公開URL（例: https://<name>.github.io/instagram-posts）
+                   この下に dayNN/feed.png, dayNN/story.png があること
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+API = "https://graph.instagram.com/" + os.environ.get("IG_API_VERSION", "v22.0")
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def call(method, path, **params):
+    # トークンは環境変数か、クラウド環境のプロキシが付けるヘッダーのどちらかで渡す
+    if os.environ.get("IG_ACCESS_TOKEN"):
+        params["access_token"] = os.environ["IG_ACCESS_TOKEN"]
+    data = urllib.parse.urlencode(params).encode()
+    url = f"{API}/{path}"
+    if method == "GET":
+        req = urllib.request.Request(f"{url}?{data.decode()}")
+    else:
+        req = urllib.request.Request(url, data=data, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"APIエラー ({e.code}) {path}: {e.read().decode()}")
+
+
+def wait_ready(container_id):
+    for _ in range(30):
+        s = call("GET", container_id, fields="status_code")
+        if s.get("status_code") == "FINISHED":
+            return
+        if s.get("status_code") == "ERROR":
+            sys.exit(f"画像の処理に失敗しました: {s}")
+        time.sleep(5)
+    sys.exit("画像の処理がタイムアウトしました")
+
+
+def publish(user_id, **params):
+    c = call("POST", f"{user_id}/media", **params)
+    wait_ready(c["id"])
+    return call("POST", f"{user_id}/media_publish", creation_id=c["id"])["id"]
+
+
+def main():
+    args = sys.argv[1:]
+    if "--whoami" in args:
+        print(call("GET", "me", fields="user_id,username,account_type"))
+        return
+    if "--refresh-token" in args:
+        q = urllib.parse.urlencode({"grant_type": "ig_refresh_token",
+                                    "access_token": os.environ["IG_ACCESS_TOKEN"]})
+        with urllib.request.urlopen(f"https://graph.instagram.com/refresh_access_token?{q}") as r:
+            res = json.load(r)
+        print(f"延長しました。有効期限: 約{res['expires_in'] // 86400}日")
+        return
+
+    day = int(args[0])
+    dry = "--dry-run" in args
+    name = f"day{day:02d}"
+    caption = (ROOT / "output" / name / "caption.txt").read_text()
+    base = os.environ.get("IMAGE_BASE_URL", "https://example.com").rstrip("/")
+    feed_url, story_url = f"{base}/{name}/feed.png", f"{base}/{name}/story.png"
+
+    print(f"[{name}] フィード画像: {feed_url}\n[{name}] ストーリーズ画像: {story_url}")
+    print("---- キャプション ----\n" + caption + "----------------------")
+    if dry:
+        print("（dry-run のため投稿していません）")
+        return
+
+    uid = os.environ["IG_USER_ID"]
+    print("フィード投稿 ID:", publish(uid, image_url=feed_url, caption=caption))
+    print("ストーリーズ ID:", publish(uid, image_url=story_url, media_type="STORIES"))
+
+
+if __name__ == "__main__":
+    main()
