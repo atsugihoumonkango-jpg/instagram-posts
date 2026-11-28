@@ -7,11 +7,12 @@
   python3 scripts/post.py --refresh-token  # 長期トークンを延長（60日ごと）
   python3 scripts/post.py --whoami     # トークンとアカウントの確認
 
-必要な環境変数:
-  IG_ACCESS_TOKEN  Instagramログインで発行した長期アクセストークン
-  IG_USER_ID       InstagramのユーザーID（--whoami で確認できる）
-  IMAGE_BASE_URL   画像を置く公開URL（例: https://<name>.github.io/instagram-posts）
-                   この下に dayNN/feed.png, dayNN/story.png があること
+トークン:
+  クラウド環境「instagram-posts」に graph.facebook.com 用として保存済み（プロキシが自動で付ける）。
+  手元で動かす場合だけ IG_ACCESS_TOKEN に設定する。
+任意の環境変数:
+  IG_USER_ID      投稿先のInstagram ID（初期値は @atsugihoumon）
+  IMAGE_BASE_URL  画像の公開URL（初期値は GitHub Pages の output/）
 """
 import json
 import os
@@ -22,7 +23,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-API = "https://graph.instagram.com/" + os.environ.get("IG_API_VERSION", "v22.0")
+# Unified login で発行した Facebook 形式（EAA…）のトークンなので graph.facebook.com を使う
+API = "https://graph.facebook.com/" + os.environ.get("IG_API_VERSION", "v22.0")
+IG_USER_ID = os.environ.get("IG_USER_ID", "17841465639974309")  # @atsugihoumon
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -63,7 +66,8 @@ def publish(user_id, **params):
 def main():
     args = sys.argv[1:]
     if "--whoami" in args:
-        print(call("GET", "me", fields="user_id,username,account_type"))
+        print(call("GET", IG_USER_ID, fields="id,username,name,media_count"))
+        print(call("GET", f"{IG_USER_ID}/content_publishing_limit", fields="quota_usage,config"))
         return
     if "--refresh-token" in args:
         q = urllib.parse.urlencode({"grant_type": "ig_refresh_token",
@@ -86,7 +90,7 @@ def main():
         print("（dry-run のため投稿していません）")
         return
 
-    uid = os.environ["IG_USER_ID"]
+    uid = IG_USER_ID
     print("フィード投稿 ID:", publish(uid, image_url=feed_url, caption=caption))
     print("ストーリーズ ID:", publish(uid, image_url=story_url, media_type="STORIES"))
 
