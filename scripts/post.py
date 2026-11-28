@@ -6,6 +6,7 @@
   python3 scripts/post.py 1 --dry-run  # 送信せずに内容だけ確認
   python3 scripts/post.py --refresh-token  # 長期トークンを延長（60日ごと）
   python3 scripts/post.py --whoami     # トークンとアカウントの確認
+  python3 scripts/post.py --next       # 次に投稿する日（posted.json から）
 
 トークン:
   クラウド環境「instagram-posts」に graph.facebook.com 用として保存済み（プロキシが自動で付ける）。
@@ -77,6 +78,12 @@ def main():
         print(f"延長しました。有効期限: 約{res['expires_in'] // 86400}日")
         return
 
+    if "--next" in args:
+        n = next_day()
+        ready = (ROOT / "output" / f"day{n:02d}" / "caption.txt").exists()
+        print(f"次に投稿する日: day{n:02d}（{'作成済み' if ready else '未作成'}）")
+        return
+
     day = int(args[0])
     dry = "--dry-run" in args
     name = f"day{day:02d}"
@@ -91,8 +98,28 @@ def main():
         return
 
     uid = IG_USER_ID
-    print("フィード投稿 ID:", publish(uid, image_url=feed_url, caption=caption))
-    print("ストーリーズ ID:", publish(uid, image_url=story_url, media_type="STORIES"))
+    feed_id = publish(uid, image_url=feed_url, caption=caption)
+    print("フィード投稿 ID:", feed_id)
+    story_id = publish(uid, image_url=story_url, media_type="STORIES")
+    print("ストーリーズ ID:", story_id)
+    link = call("GET", feed_id, fields="permalink").get("permalink", "")
+    print("URL:", link)
+    record(day, feed_id, story_id, link)
+
+
+def record(day, feed_id, story_id, link):
+    """投稿済みの記録（posted.json）。次に投稿する日を決めるのに使う。"""
+    log_path = ROOT / "posted.json"
+    log = json.loads(log_path.read_text()) if log_path.exists() else []
+    log.append({"day": day, "posted_at": time.strftime("%Y-%m-%d %H:%M:%S%z"),
+                "feed_id": feed_id, "story_id": story_id, "permalink": link})
+    log_path.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n")
+
+
+def next_day():
+    log_path = ROOT / "posted.json"
+    log = json.loads(log_path.read_text()) if log_path.exists() else []
+    return max((e["day"] for e in log), default=0) + 1
 
 
 if __name__ == "__main__":
