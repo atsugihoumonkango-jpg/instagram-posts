@@ -6,7 +6,11 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACCOUNT = '@atsugihoumon';
-const CSS = fs.readFileSync(path.join(ROOT, 'templates/style.css'), 'utf8');
+// 色はテーマで切り替える：THEME=名前 か templates/theme.txt（templates/themes/<名前>.css）
+const THEME = process.env.THEME || fs.readFileSync(path.join(ROOT, 'templates/theme.txt'), 'utf8').trim();
+const CSS = fs.readFileSync(path.join(ROOT, `templates/themes/${THEME}.css`), 'utf8') +
+  fs.readFileSync(path.join(ROOT, 'templates/style.css'), 'utf8');
+const OUT = process.env.OUT_DIR || path.join(ROOT, 'output');
 
 const CAPTION_FOOTER = `
 
@@ -31,7 +35,7 @@ ${few ? '.row{padding:40px 36px}.row b{font-size:44px}.row span{font-size:30px}.
 </style></head><body>
 <div class="wrap" style="height:1350px">
 <div class="blob" style="width:520px;height:520px;right:-180px;top:-200px"></div>
-<span class="tag">${d.tag}</span><span style="margin-left:18px;font-size:26px;color:#7A8A82">精神科訪問看護師が発信</span>
+<span class="tag">${d.tag}</span><span class="byline">精神科訪問看護師が発信</span>
 <h1>${esc(f.title)}</h1>
 <p class="lead">${esc(f.lead)}</p>
 <div class="list">${f.items.map(([n, t, s]) => row(n, t, s)).join('')}</div>
@@ -51,7 +55,7 @@ function storyHtml(d) {
   return `<html><head><style>${CSS}</style></head><body>
 <div class="wrap" style="height:1920px;padding-top:260px">
 <div class="blob" style="width:700px;height:700px;left:-260px;top:-260px"></div>
-<div class="blob" style="width:500px;height:500px;right:-200px;bottom:120px;background:#DCE8E1"></div>
+<div class="blob blob2" style="width:500px;height:500px;right:-200px;bottom:120px"></div>
 <span class="tag">${s.tag}</span>
 <h1 style="font-size:84px;margin-top:60px">${esc(s.question)}</h1>
 <div class="list" style="margin-top:80px">${opts}</div>
@@ -70,7 +74,7 @@ function storyHtml(d) {
   const targets = days.length ? all.filter((d) => days.includes(String(d.day))) : all;
   const browser = await chromium.launch();
   for (const d of targets) {
-    const dir = path.join(ROOT, 'output', `day${String(d.day).padStart(2, '0')}`);
+    const dir = path.join(OUT, `day${String(d.day).padStart(2, '0')}`);
     fs.mkdirSync(dir, { recursive: true });
     for (const [name, html, h] of [['feed', feedHtml(d), 1350], ['story', storyHtml(d), 1920]]) {
       const page = await browser.newPage({ viewport: { width: 1080, height: h } });
