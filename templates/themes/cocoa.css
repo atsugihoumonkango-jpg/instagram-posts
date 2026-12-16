@@ -1,0 +1,4 @@
+/* おうちほっこり：ココア×ミルク */
+:root{--bg:#FFF6EC;--text:#4A3426;--accent:#C2814F;--lead:#6B5444;--num-bg:#F7E2CC;--num:#A5642F;--sub:#7D6656;--foot:#A9947F;--blob1:#FFD8B5;--blob2:#F2E1CF;--shadow:rgba(194,129,79,.16)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:repeating-linear-gradient(45deg,rgba(194,129,79,.06) 0 14px,transparent 14px 28px)}
+.row{border-radius:36px;border:2px dashed #EFD5BC;padding-top:17px;padding-bottom:17px}

@@ -6,10 +6,12 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const ACCOUNT = '@atsugihoumon';
-// 色はテーマで切り替える：THEME=名前 か templates/theme.txt（templates/themes/<名前>.css）
+// デザインはテーマで切り替える（templates/themes/<名前>.css）
+// 原稿の各日に "theme" があればそれを使い、なければ THEME=名前 か templates/theme.txt
 const THEME = process.env.THEME || fs.readFileSync(path.join(ROOT, 'templates/theme.txt'), 'utf8').trim();
-const CSS = fs.readFileSync(path.join(ROOT, `templates/themes/${THEME}.css`), 'utf8') +
-  fs.readFileSync(path.join(ROOT, 'templates/style.css'), 'utf8');
+const BASE_CSS = fs.readFileSync(path.join(ROOT, 'templates/style.css'), 'utf8');
+const cssFor = (name) => BASE_CSS + fs.readFileSync(path.join(ROOT, `templates/themes/${name}.css`), 'utf8');
+let CSS = cssFor(THEME);
 const OUT = process.env.OUT_DIR || path.join(ROOT, 'output');
 
 const CAPTION_FOOTER = `
@@ -35,6 +37,7 @@ ${few ? '.row{padding:40px 36px}.row b{font-size:44px}.row span{font-size:30px}.
 </style></head><body>
 <div class="wrap" style="height:1350px">
 <div class="blob" style="width:520px;height:520px;right:-180px;top:-200px"></div>
+${f.emoji ? `<div class="emoji" style="right:64px;top:34px;font-size:150px">${f.emoji}</div>` : ''}
 <span class="tag">${d.tag}</span><span class="byline">精神科訪問看護師が発信</span>
 <h1>${esc(f.title)}</h1>
 <p class="lead">${esc(f.lead)}</p>
@@ -56,6 +59,7 @@ function storyHtml(d) {
 <div class="wrap" style="height:1920px;padding-top:260px">
 <div class="blob" style="width:700px;height:700px;left:-260px;top:-260px"></div>
 <div class="blob blob2" style="width:500px;height:500px;right:-200px;bottom:120px"></div>
+${s.emoji ? `<div class="emoji" style="right:90px;top:110px;font-size:210px">${s.emoji}</div>` : ''}
 <span class="tag">${s.tag}</span>
 <h1 style="font-size:84px;margin-top:60px">${esc(s.question)}</h1>
 <div class="list" style="margin-top:80px">${opts}</div>
@@ -76,6 +80,7 @@ function storyHtml(d) {
   for (const d of targets) {
     const dir = path.join(OUT, `day${String(d.day).padStart(2, '0')}`);
     fs.mkdirSync(dir, { recursive: true });
+    CSS = cssFor(process.env.THEME || d.theme || THEME);
     for (const [name, html, h] of [['feed', feedHtml(d), 1350], ['story', storyHtml(d), 1920]]) {
       const page = await browser.newPage({ viewport: { width: 1080, height: h } });
       await page.setContent(html, { waitUntil: 'load' });

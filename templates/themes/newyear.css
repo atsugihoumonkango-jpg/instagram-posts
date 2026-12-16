@@ -1,0 +1,5 @@
+/* 年末年始：紅白×金（和風） */
+:root{--bg:#FFF9F4;--text:#3B2A2A;--accent:#D23F3F;--lead:#634848;--num-bg:#FBE0DC;--num:#C22F2F;--sub:#735C5C;--foot:#A89090;--blob1:#F5DFAE;--blob2:#FAD3D0;--shadow:rgba(210,63,63,.14)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(circle at 50% 100%,transparent 34px,rgba(201,160,80,.22) 35px,rgba(201,160,80,.22) 38px,transparent 39px,transparent 50px,rgba(201,160,80,.18) 51px,rgba(201,160,80,.18) 54px,transparent 55px);background-size:120px 60px}
+.row{border-radius:12px;border:3px solid #EBCB8B}
+.tag{border-radius:8px}

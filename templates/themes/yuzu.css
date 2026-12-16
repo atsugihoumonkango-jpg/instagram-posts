@@ -1,0 +1,4 @@
+/* 冬至・ゆず湯：ゆずイエロー×葉っぱグリーン */
+:root{--bg:#FFFCE6;--text:#3A3A22;--accent:#76A83A;--lead:#5D5E3E;--num-bg:#FFEE9A;--num:#B98600;--sub:#6F7052;--foot:#A3A385;--blob1:#FFE45C;--blob2:#DCEFC2;--shadow:rgba(185,134,0,.16)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(circle,rgba(255,214,0,.22) 26px,transparent 27px);background-size:180px 180px;background-position:40px 90px}
+.num{border:4px solid #FFD84D}

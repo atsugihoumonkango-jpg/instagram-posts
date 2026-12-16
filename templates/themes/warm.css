@@ -1,0 +1,4 @@
+/* ぽかぽか：コーラル×オレンジ（雪の夜からあたたかく） */
+:root{--bg:#FFF3EE;--text:#4A2E28;--accent:#EE6E4F;--lead:#6E4C44;--num-bg:#FFDCD0;--num:#D9502F;--sub:#7F625B;--foot:#AE948D;--blob1:#FFC9B5;--blob2:#FFE3BF;--shadow:rgba(238,110,79,.16)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(rgba(238,110,79,.14) 6px,transparent 7px);background-size:90px 90px;background-position:0 0}
+.row{border-left:14px solid var(--accent)}

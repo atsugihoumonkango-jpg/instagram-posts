@@ -13,3 +13,4 @@ h1{font-size:68px;line-height:1.3;font-weight:700;margin:34px 0 14px}
 .blob{position:absolute;border-radius:50%;background:var(--blob1);z-index:-1}
 .byline{margin-left:18px;font-size:26px;color:var(--foot)}
 .blob2{background:var(--blob2)}
+.emoji{position:absolute;line-height:1;font-family:"Noto Color Emoji",sans-serif;transform:rotate(8deg)}

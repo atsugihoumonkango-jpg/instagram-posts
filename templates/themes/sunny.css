@@ -1,0 +1,4 @@
+/* できたこと：お日さまイエロー×ピンク（紙ふぶき） */
+:root{--bg:#FFFCEA;--text:#41392A;--accent:#F0A020;--lead:#665C45;--num-bg:#FFEFB0;--num:#D07E00;--sub:#776D58;--foot:#A89E86;--blob1:#FFE580;--blob2:#FFD3DF;--shadow:rgba(240,160,32,.16)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(#FFB3C8 5px,transparent 6px),radial-gradient(#9FDDF5 5px,transparent 6px),radial-gradient(#FFD45C 5px,transparent 6px);background-size:170px 170px,210px 210px,130px 130px;background-position:20px 40px,90px 130px,60px 10px;opacity:.75}
+.num{border-radius:24px;transform:rotate(-6deg)}

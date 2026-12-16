@@ -1,0 +1,3 @@
+/* 香り・リラックス：ラベンダー×セージ */
+:root{--bg:#F8F4FF;--text:#3A3150;--accent:#9677D6;--lead:#5A5070;--num-bg:#ECE3FB;--num:#7A58C4;--sub:#6E6585;--foot:#9A92AE;--blob1:#E1F0D8;--blob2:#E6DAFC;--shadow:rgba(150,119,214,.16)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(#E6DAFC 3px,transparent 3.5px);background-size:44px 44px;opacity:.8}
