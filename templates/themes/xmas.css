@@ -1,0 +1,4 @@
+/* クリスマス：もみの木グリーン×ベリーレッド */
+:root{--bg:#F6FBF5;--text:#25392C;--accent:#3E9B5F;--lead:#4C6352;--num-bg:#FDE2E2;--num:#D04545;--sub:#627567;--foot:#90A396;--blob1:#FFD6D6;--blob2:#D3EEDB;--shadow:rgba(62,155,95,.15)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(rgba(208,69,69,.16) 5px,transparent 6px),radial-gradient(rgba(62,155,95,.16) 5px,transparent 6px);background-size:120px 120px,120px 120px;background-position:0 0,60px 60px}
+.row{border:3px solid #E5F2E8}
