@@ -1,0 +1,4 @@
+/* 元日・初日の出：あけぼのピーチ×金 */
+:root{--bg:#FFF6EF;--text:#3E2B26;--accent:#E8704A;--lead:#6A4E45;--num-bg:#FFE6C2;--num:#C8781C;--sub:#7C625A;--foot:#AE958C;--blob1:#FFC9A8;--blob2:#FFE7A8;--shadow:rgba(232,112,74,.15)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(255,201,168,.35) 0%,transparent 40%),radial-gradient(rgba(200,120,28,.18) 3px,transparent 3.5px);background-size:auto,60px 60px}
+.row{box-shadow:0 5px 0 #FFD8A8,0 8px 18px var(--shadow)}

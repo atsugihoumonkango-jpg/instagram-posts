@@ -1,0 +1,5 @@
+/* 和の香り：抹茶グリーン×木の色 */
+:root{--bg:#F6F8EE;--text:#2F3A24;--accent:#6E9440;--lead:#536046;--num-bg:#EEE4D2;--num:#8A6A3E;--sub:#66705A;--foot:#99A28C;--blob1:#DDE8C4;--blob2:#F0E2C8;--shadow:rgba(110,148,64,.15)}
+.wrap::before{content:"";position:absolute;inset:0;z-index:-2;background-image:repeating-linear-gradient(90deg,rgba(138,106,62,.06) 0 2px,transparent 2px 36px)}
+.row{border-radius:14px}
+.tag{border-radius:8px}
